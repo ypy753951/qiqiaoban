@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七巧·匠心 —— 传统文化七巧板小游戏</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="seal" src="assets/img/seal.svg" alt="七巧印章">
+      <div class="brand-txt">
+        <strong>七巧·匠心</strong>
+        <span>宋人燕几　七块成方</span>
+      </div>
+    </div>
+
+    <div class="dots" id="levelDots" aria-label="关卡进度"></div>
+
+    <div class="tools">
+      <div class="timer" title="本关用时">
+        <span class="timer-ico">◷</span><span id="timer">00:00</span>
+      </div>
+      <button class="ico" id="btnSound" title="音效开关" aria-label="音效开关">♪</button>
+      <button class="ico" id="btnHelp" title="玩法说明" aria-label="玩法说明">?</button>
+    </div>
+  </header>
+
+  <main class="board-wrap">
+    <!-- 左侧信息 -->
+    <aside class="panel">
+      <div class="lv-tag">第 <b id="lvNo">1</b> 关 · 共 <b>4</b> 关</div>
+      <h2 id="lvName">三山</h2>
+      <p class="lv-shape" id="lvShape">目标轮廓：直角三角形</p>
+
+      <div class="stats">
+        <div><em id="statPlaced">0</em><span>已落子</span></div>
+        <div><em id="statHint">3</em><span>余提示</span></div>
+        <div><em id="statStep">0</em><span>转动次数</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">七 巧 小 识</div>
+        <p id="lvNote"></p>
+      </div>
+
+      <div class="btns">
+        <button class="btn ghost" id="btnHint">提示一块</button>
+        <button class="btn ghost" id="btnReset">重开本关</button>
+        <button class="btn ghost" id="btnQuit">回到首页</button>
+      </div>
+
+      <p class="tips">拖动木块入轮廓 · 单击木块转动 90°</p>
+    </aside>
+
+    <!-- 拼图台 -->
+    <section class="stage">
+      <svg id="svg" viewBox="0 0 1100 720" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <radialGradient id="tableGlow" cx="50%" cy="42%" r="70%">
+            <stop offset="0%" stop-color="#3a2b20"/>
+            <stop offset="60%" stop-color="#2a1f17"/>
+            <stop offset="100%" stop-color="#1a130e"/>
+          </radialGradient>
+          <linearGradient id="woodGrad" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0%" stop-color="#e8c08b"/>
+            <stop offset="45%" stop-color="#d3a26b"/>
+            <stop offset="100%" stop-color="#b07a49"/>
+          </linearGradient>
+          <linearGradient id="woodGrad2" x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0%" stop-color="#e0b581"/>
+            <stop offset="45%" stop-color="#cb9a63"/>
+            <stop offset="100%" stop-color="#a9743f"/>
+          </linearGradient>
+          <filter id="grain" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.015 0.75" numOctaves="3" seed="11" result="t"/>
+            <feColorMatrix in="t" type="matrix"
+              values="0 0 0 0 0.30
+                      0 0 0 0 0.20
+                      0 0 0 0 0.11
+                      0 0 0 1 0" result="b"/>
+            <feComposite in="b" in2="SourceAlpha" operator="in"/>
+          </filter>
+          <filter id="dropShadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.45"/>
+          </filter>
+          <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="6" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <rect x="0" y="0" width="1100" height="720" fill="url(#tableGlow)"/>
+        <g id="hintLayer" opacity="0.9"></g>
+        <g id="silhouette"></g>
+        <g id="pieces"></g>
+      </svg>
+      <div class="stage-tip" id="stageTip">把木块拖进轮廓，边角吻合会自动嵌入</div>
+    </section>
+  </main>
+</div>
+
+<!-- 开始界面 -->
+<div class="overlay show" id="ovStart">
+  <div class="dialog start">
+    <div class="start-seal"><img src="assets/img/seal.svg" alt=""></div>
+    <h1>七巧 · 匠心</h1>
+    <p class="sub">一块方木，七块闲情 —— 中国传统益智玩具「七巧板」</p>
+    <div class="rule">
+      <p>宋代《燕几图》以七只案几拼陈设，明代《蝶几谱》增以三角、梯形，清代定型为七块木板，即今日之七巧板。</p>
+      <p>七块板能拼出的<b>凸多边形，恰好只有 13 种</b>——1942 年由王福春、熊全治以组合方法严格证明。</p>
+      <p>本作取其中四种：<b>三山（三角）· 方寸（正方）· 长卷（长方）· 六合（六边）</b>，请你以木为笔，逐一复原。</p>
+    </div>
+    <div class="howto">
+      <span><i>①</i>拖动木块放入轮廓</span>
+      <span><i>②</i>单击木块转动 90°</span>
+      <span><i>③</i>角度与位置都对上，自动嵌入</span>
+    </div>
+    <button class="btn primary" id="btnStart">开 始 拼 合</button>
+    <p class="hint-line">键盘 <kbd>R</kbd> 转动手中木块　·　<kbd>Esc</kbd> 放弃拖动</p>
+  </div>
+</div>
+
+<!-- 过关结算 -->
+<div class="overlay" id="ovWin">
+  <div class="dialog win">
+    <div class="win-tag" id="winTag">第 1 关 · 完成</div>
+    <h2 id="winName">三山</h2>
+    <div class="stars" id="winStars"></div>
+    <ul class="win-stats">
+      <li><span>用时</span><b id="winTime">00:00</b></li>
+      <li><span>提示</span><b id="winHint">0</b></li>
+      <li><span>转动</span><b id="winStep">0</b></li>
+      <li><span>本关得分</span><b id="winScore">0</b></li>
+    </ul>
+    <p class="win-note" id="winNote"></p>
+    <button class="btn primary" id="btnNext">下 一 关</button>
+  </div>
+</div>
+
+<!-- 全部完成 -->
+<div class="overlay" id="ovEnd">
+  <div class="dialog end">
+    <div class="end-seal" id="endSeal">匠<br>心</div>
+    <h2>七巧已合</h2>
+    <p class="sub" id="endSub">四关皆成，木石为证</p>
+    <div class="end-score">
+      <div><em id="endTotal">0</em><span>总分</span></div>
+      <div><em id="endRank">巧手</em><span>评 级</span></div>
+    </div>
+    <p class="win-note">十三种凸多边形，今见其四。余下九种，留待下回拆板再拼。</p>
+    <div class="end-btns">
+      <button class="btn primary" id="btnAgain">再来一局</button>
+      <button class="btn ghost" id="btnHome">回到首页</button>
+    </div>
+  </div>
+</div>
+
+<!-- 玩法说明 -->
+<div class="overlay" id="ovHelp">
+  <div class="dialog help">
+    <h2>玩 法 说 明</h2>
+    <ol>
+      <li><b>拖动</b>：按住任意木块，拖到轮廓上。</li>
+      <li><b>转动</b>：单击木块（不拖动）即可顺时针转 90°；拖动时按 <kbd>R</kbd> 也可转动。</li>
+      <li><b>嵌入</b>：当木块的角度正确、且位置接近目标凹槽时，会自动吸附并锁定，伴随木扣声。</li>
+      <li><b>目标</b>：用全部七块（两大三角、一中三角、两小三角、一正方形、一平行四边形）恰好填满轮廓。</li>
+      <li><b>计分</b>：每关基础 1000 分，超时与提示会扣分，剩余分数决定三星、二星、一星。</li>
+    </ol>
+    <p class="help-foot">七块板面积固定为正方形面积的 1/16、1/16、1/8、1/4… 之组合，故拼合必须严丝合缝，这也是七巧板的数学趣味所在。</p>
+    <button class="btn primary" id="btnCloseHelp">知道了</button>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
